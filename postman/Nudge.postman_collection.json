@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "Nudge API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create follow-up",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/follow-ups",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Follow up after interview\",\n  \"description\": \"Ask about next steps\",\n  \"category\": \"INTERVIEW\",\n  \"contact\": \"Northstar Labs\",\n  \"dueDate\": \"2027-01-15\",\n  \"priority\": \"HIGH\",\n  \"status\": \"PENDING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List follow-ups",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/follow-ups"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('List returned', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search and filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/follow-ups?q=Northstar&category=INTERVIEW&priority=HIGH&status=PENDING&sortBy=dueDate"
+      },
+      "event": []
+    },
+    {
+      "name": "Get follow-up",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/follow-ups/{{id}}"
+      },
+      "event": []
+    },
+    {
+      "name": "Update follow-up",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/follow-ups/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Interview follow-up updated\",\n  \"description\": \"Ask about next steps\",\n  \"category\": \"INTERVIEW\",\n  \"contact\": \"Northstar Labs\",\n  \"dueDate\": \"2027-01-15\",\n  \"priority\": \"HIGH\",\n  \"status\": \"PENDING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": []
+    },
+    {
+      "name": "Complete follow-up",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/follow-ups/{{id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": []
+    },
+    {
+      "name": "Delete follow-up",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/follow-ups/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deleted', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

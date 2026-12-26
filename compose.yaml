@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nudge}
+      MYSQL_USER: ${MYSQL_USER:-nudge}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-nudge}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-password}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - nudge_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-nudge}
+      DB_USER: ${MYSQL_USER:-nudge}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-nudge}
+      NUDGE_DEMO_DATA: ${NUDGE_DEMO_DATA:-true}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: .
+    environment:
+      NUDGE_API_URL: http://backend:8080/api
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+volumes:
+  nudge_mysql:
